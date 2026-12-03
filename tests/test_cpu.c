@@ -79,10 +79,52 @@ static void test_memory_bounds(void) {
     pspMemoryDestroy(&memory);
 }
 
+
+static uint32_t enc_special2(unsigned rs, unsigned rt, unsigned rd, unsigned funct) {
+    return (0x1Cu << 26) | (rs << 21) | (rt << 16) | (rd << 11) | funct;
+}
+static uint32_t enc_special3(unsigned rs, unsigned rt, unsigned rd, unsigned shamt, unsigned funct) {
+    return (0x1Fu << 26) | (rs << 21) | (rt << 16) | (rd << 11) | (shamt << 6) | funct;
+}
+static void test_allegrex_extensions(void) {
+    PSPMemory memory;
+    PSPCPU cpu;
+    CHECK(pspMemoryInit(&memory), "memory initializes for Allegrex tests");
+    if (!memory.initialized) return;
+
+    const uint32_t entry = PSP_RAM_BASE + 0x3000;
+    const uint32_t program[] = {
+        0x3C081234, /* lui t0, 0x1234 */
+        0x35085678, /* ori t0, t0, 0x5678 */
+        (1u << 21) | (8u << 16) | (9u << 11) | (8u << 6) | 0x02, /* rotr t1,t0,8 */
+        0x240A0006, /* addiu t2,zero,6 */
+        0x240B0007, /* addiu t3,zero,7 */
+        enc_special2(10, 11, 12, 0x02), /* mul t4,t2,t3 */
+        enc_special2(12, 0, 13, 0x20), /* clz t5,t4 */
+        enc_special2(0, 0, 14, 0x21), /* clo t6,zero */
+        enc_special3(12, 15, 7, 1, 0x00), /* ext t7,t4,1,8 */
+        enc_special3(10, 16, 15, 8, 0x04), /* ins s0,t7,8,9 */
+        0x0000000D
+    };
+    CHECK(pspMemoryLoad(&memory, entry, program, sizeof(program)),
+          "load Allegrex extension program");
+    pspCpuReset(&cpu, entry);
+    CHECK(pspCpuRun(&cpu, &memory, 32) == 0, "execute Allegrex extension program");
+    CHECK(cpu.r[9] == 0x78123456u, "ROTR rotates right by immediate");
+    CHECK(cpu.r[12] == 42, "SPECIAL2 MUL computes product");
+    CHECK(cpu.r[13] == 26, "SPECIAL2 CLZ counts leading zeroes");
+    CHECK(cpu.r[14] == 32, "SPECIAL2 CLO counts leading ones");
+    CHECK(cpu.r[15] == ((42u & 0x1FEu) >> 1), "SPECIAL3 EXT extracts bitfield");
+    CHECK(cpu.r[16] == ((42u & ~(0x3u << 8)) | ((6u << 8) & (0x3u << 8))),
+          "SPECIAL3 INS inserts bitfield");
+    pspMemoryDestroy(&memory);
+}
+
 int main(void) {
     test_basic_alu();
     test_branch_delay_slot();
     test_memory_bounds();
+    test_allegrex_extensions();
 
     if (failures) {
         fprintf(stderr, "%d test(s) failed.\n", failures);
