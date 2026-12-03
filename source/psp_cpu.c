@@ -101,7 +101,7 @@ int pspCpuStep(PSPCPU *cpu, PSPMemory *memory) {
                     break;
 
                 case 0x02:
-                    setReg(cpu, rd, b >> shamt);
+                    setReg(cpu, rd, rs == 1 ? ((b >> shamt) | (b << ((32 - shamt) & 31))) : (b >> shamt));
                     break;
 
                 case 0x03:
@@ -114,7 +114,7 @@ int pspCpuStep(PSPCPU *cpu, PSPMemory *memory) {
                     break;
 
                 case 0x06:
-                    setReg(cpu, rd, b >> (a & 31));
+                    setReg(cpu, rd, rs == 1 ? ((b >> (a & 31)) | (b << ((32 - (a & 31)) & 31))) : (b >> (a & 31)));
                     break;
 
                 case 0x07:
@@ -262,6 +262,59 @@ int pspCpuStep(PSPCPU *cpu, PSPMemory *memory) {
 
                 default:
                     return cpuError(cpu, CPU_EXCEPTION_OPCODE);
+            }
+            break;
+
+        case 0x1C: /* Allegrex SPECIAL2 */
+            switch (funct) {
+                case 0x00: { /* MADD */
+                    int64_t acc = (int64_t)(((uint64_t)cpu->hi << 32) | cpu->lo);
+                    int64_t product = (int64_t)(int32_t)a * (int64_t)(int32_t)b;
+                    uint64_t result = (uint64_t)(acc + product);
+                    cpu->lo = (uint32_t)result; cpu->hi = (uint32_t)(result >> 32); break;
+                }
+                case 0x01: { /* MADDU */
+                    uint64_t acc = ((uint64_t)cpu->hi << 32) | cpu->lo;
+                    uint64_t result = acc + (uint64_t)a * b;
+                    cpu->lo = (uint32_t)result; cpu->hi = (uint32_t)(result >> 32); break;
+                }
+                case 0x02: /* MUL */
+                    setReg(cpu, rd, (uint32_t)((int32_t)a * (int32_t)b)); break;
+                case 0x04: { /* MSUB */
+                    int64_t acc = (int64_t)(((uint64_t)cpu->hi << 32) | cpu->lo);
+                    int64_t product = (int64_t)(int32_t)a * (int64_t)(int32_t)b;
+                    uint64_t result = (uint64_t)(acc - product);
+                    cpu->lo = (uint32_t)result; cpu->hi = (uint32_t)(result >> 32); break;
+                }
+                case 0x05: { /* MSUBU */
+                    uint64_t acc = ((uint64_t)cpu->hi << 32) | cpu->lo;
+                    uint64_t result = acc - (uint64_t)a * b;
+                    cpu->lo = (uint32_t)result; cpu->hi = (uint32_t)(result >> 32); break;
+                }
+                case 0x20: case 0x21: { /* CLZ / CLO */
+                    uint32_t value = funct == 0x21 ? ~a : a, count = 0;
+                    while (count < 32 && !(value & 0x80000000u)) { count++; value <<= 1; }
+                    setReg(cpu, rd, count); break;
+                }
+                default: return cpuError(cpu, CPU_EXCEPTION_OPCODE);
+            }
+            break;
+
+        case 0x1F: /* SPECIAL3: EXT / INS */
+            if (funct == 0x00) {
+                uint32_t size = rd + 1;
+                if (shamt + size > 32) return cpuError(cpu, CPU_EXCEPTION_OPCODE);
+                uint32_t mask = size == 32 ? 0xFFFFFFFFu : ((1u << size) - 1u);
+                setReg(cpu, rt, (a >> shamt) & mask);
+            } else if (funct == 0x04) {
+                uint32_t msb = rd;
+                if (msb < shamt) return cpuError(cpu, CPU_EXCEPTION_OPCODE);
+                uint32_t size = msb - shamt + 1;
+                uint32_t mask = size == 32 ? 0xFFFFFFFFu : ((1u << size) - 1u);
+                uint32_t fieldMask = mask << shamt;
+                setReg(cpu, rt, (b & ~fieldMask) | ((a << shamt) & fieldMask));
+            } else {
+                return cpuError(cpu, CPU_EXCEPTION_OPCODE);
             }
             break;
 
