@@ -10,7 +10,7 @@ This repository is **not yet a playable PSP emulator**. The current build is an 
 - Scans `sdmc:/PSP/` for `.iso` and `.cso` files.
 - Reads ISO-9660 metadata and attempts to parse `PSP_GAME/PARAM.SFO`.
 - Detects `.PBP` packages and validates all eight section offsets, exposing section sizes for PARAM.SFO, icons, DATA.PSP and DATA.PSAR.
-- Contains an experimental MIPS CPU interpreter with a limited instruction subset.
+- Contains an experimental Allegrex/MIPS32 CPU interpreter with integer ALU, branches and delay slots, HI/LO multiply/divide, loads/stores, ROTR, SPECIAL2 MUL/MADD/MADDU/MSUB/MSUBU/CLZ/CLO/MAX/MIN and SPECIAL3 EXT/INS operations.
 - Contains a 32 MiB PSP RAM model with cached/uncached user and kernel address aliases, plus a basic ELF32/MIPS segment inspector/loader.
 - Runs a small synthetic ELF/CPU self-test from the console menu.
 - GitHub Actions builds the `.3dsx` application.
@@ -20,7 +20,7 @@ This repository is **not yet a playable PSP emulator**. The current build is an 
 The presence of an ISO in the library does **not** mean it can be launched. The following major emulator systems are still missing or incomplete:
 
 - PSP executable boot pipeline (PBP/PRX decryption and loading).
-- Broad Allegrex instruction coverage, VFPU, coprocessors and accurate exceptions.
+- Remaining Allegrex instruction coverage, VFPU, coprocessors, load/store edge cases and accurate exceptions.
 - PSP kernel/HLE modules, syscalls, threads, timers, interrupts and module loading.
 - Graphics Engine command processing and rendering through Citro3D.
 - Audio output and PSP audio APIs.
@@ -52,7 +52,7 @@ At this stage, the library can list files and inspect supported ISO metadata; it
 ## Automated checks
 
 GitHub Actions runs:
-- Native host tests for the portable CPU and memory core.
+- Native host tests for the portable CPU and memory core, including Allegrex SPECIAL2/SPECIAL3 arithmetic and bitfield instructions.
 - ELF loader tests covering segment loading, BSS zero-fill and out-of-range rejection.
 - PBP parser tests covering section boundaries and malformed headers.
 - PSP RAM alias tests verifying that all four virtual aliases share the same backing memory and reject out-of-range accesses.
