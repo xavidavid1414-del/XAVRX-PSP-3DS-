@@ -42,7 +42,7 @@ PSPPBPError pspPbpInspect(const char *path, PSPPBPInfo *info) {
     }
     fclose(file);
 
-    if (memcmp(header, "\\0PBP", 4) != 0)
+    if (memcmp(header, "\0PBP", 4) != 0)
         return PSP_PBP_ERROR_FORMAT;
 
     info->version = readLE32(header + 4);
