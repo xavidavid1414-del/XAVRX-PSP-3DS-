@@ -6,7 +6,7 @@ static int failures = 0;
 
 #define CHECK(condition, message) do { \
     if (!(condition)) { \
-        fprintf(stderr, "FAIL: %s\\n", message); \
+        fprintf(stderr, "FAIL: %s\n", message); \
         failures++; \
     } \
 } while (0)
@@ -14,7 +14,6 @@ static int failures = 0;
 static void test_basic_alu(void) {
     PSPMemory memory;
     PSPCPU cpu;
-    PSPTest_unused:
     CHECK(pspMemoryInit(&memory), "memory initializes");
     if (!memory.initialized) return;
 
@@ -86,7 +85,7 @@ int main(void) {
     test_memory_bounds();
 
     if (failures) {
-        fprintf(stderr, "%d test(s) failed.\\n", failures);
+        fprintf(stderr, "%d test(s) failed.\n", failures);
         return 1;
     }
 
