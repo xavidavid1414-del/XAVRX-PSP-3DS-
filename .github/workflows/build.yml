@@ -33,6 +33,15 @@ jobs:
       - name: Run ELF loader tests
         run: ./xavrx-elf-tests
 
+      - name: Compile PBP parser tests
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -O2 \
+            -Isource tests/test_pbp.c source/psp_pbp.c \
+            -o xavrx-pbp-tests
+
+      - name: Run PBP parser tests
+        run: ./xavrx-pbp-tests
+
   build:
     name: Build Nintendo 3DS homebrew
     runs-on: ubuntu-latest
