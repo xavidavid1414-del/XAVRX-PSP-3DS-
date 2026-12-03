@@ -26,8 +26,8 @@ jobs:
 
       - name: Compile ELF loader tests
         run: |
-          gcc -std=c11 -Wall -Wextra -Werror -O2 \\
-            -Isource tests/test_elf.c source/psp_elf.c source/psp_memory.c \\
+          gcc -std=c11 -Wall -Wextra -Werror -O2 \
+            -Isource tests/test_elf.c source/psp_elf.c source/psp_memory.c \
             -o xavrx-elf-tests
 
       - name: Run ELF loader tests
