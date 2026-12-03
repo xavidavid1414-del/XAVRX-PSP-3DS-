@@ -42,6 +42,15 @@ jobs:
       - name: Run PBP parser tests
         run: ./xavrx-pbp-tests
 
+      - name: Compile PSP memory alias tests
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -O2 \
+            -Isource tests/test_memory_alias.c source/psp_memory.c \
+            -o xavrx-memory-tests
+
+      - name: Run PSP memory alias tests
+        run: ./xavrx-memory-tests
+
   build:
     name: Build Nintendo 3DS homebrew
     runs-on: ubuntu-latest
