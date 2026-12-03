@@ -30,7 +30,7 @@ int main(void) {
 
     assert(pspMemoryTranslate(&memory, 0x08000000u + PSP_RAM_SIZE - 4, 4));
     assert(!pspMemoryTranslate(&memory, 0x08000000u + PSP_RAM_SIZE - 3, 4));
-    assert(!pspMemoryTranslate(&memory, 0x09000000u, 1));
+    assert(!pspMemoryTranslate(&memory, 0x0A000000u, 1));
     assert(!pspMemoryTranslate(&memory, 0xA8000000u + PSP_RAM_SIZE, 1));
 
     pspMemoryDestroy(&memory);
