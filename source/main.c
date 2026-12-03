@@ -8,6 +8,7 @@
 
 #include "psp_core.h"
 #include "psp_elf.h"
+#include "psp_pbp.h"
 
 #define MAX_GAMES 20
 #define NAME_SIZE 128
@@ -58,24 +59,26 @@ static void writeLE32(unsigned char *p, unsigned int v)
     p[3] = (unsigned char)(v >> 24);
 }
 
-static int isPSPFile(const char *name)
-{
-    size_t len = strlen(name);
+static int hasExtension(const char *name, const char *extension) {
+    size_t nameLength = strlen(name);
+    size_t extensionLength = strlen(extension);
+    if (nameLength < extensionLength) return 0;
+    const char *actual = name + nameLength - extensionLength;
+    for (size_t i = 0; i < extensionLength; i++) {
+        if (tolower((unsigned char)actual[i]) !=
+            tolower((unsigned char)extension[i])) return 0;
+    }
+    return 1;
+}
 
-    if (len < 4)
-        return 0;
+static int isPSPFile(const char *name) {
+    return hasExtension(name, ".iso") ||
+           hasExtension(name, ".cso") ||
+           hasExtension(name, ".pbp");
+}
 
-    const char *ext = name + len - 4;
-
-    return
-        (tolower((unsigned char)ext[0]) == '.' &&
-         tolower((unsigned char)ext[1]) == 'i' &&
-         tolower((unsigned char)ext[2]) == 's' &&
-         tolower((unsigned char)ext[3]) == 'o') ||
-        (tolower((unsigned char)ext[0]) == '.' &&
-         tolower((unsigned char)ext[1]) == 'c' &&
-         tolower((unsigned char)ext[2]) == 's' &&
-         tolower((unsigned char)ext[3]) == 'o');
+static int isPBP(const char *name) {
+    return hasExtension(name, ".pbp");
 }
 
 static int isISO(const char *name)
