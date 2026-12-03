@@ -11,7 +11,7 @@ This repository is **not yet a playable PSP emulator**. The current build is an 
 - Reads ISO-9660 metadata and attempts to parse `PSP_GAME/PARAM.SFO`.
 - Detects `.PBP` packages and validates all eight section offsets, exposing section sizes for PARAM.SFO, icons, DATA.PSP and DATA.PSAR.
 - Contains an experimental MIPS CPU interpreter with a limited instruction subset.
-- Contains a 32 MiB PSP RAM model and a basic ELF32/MIPS segment inspector/loader.
+- Contains a 32 MiB PSP RAM model with cached/uncached user and kernel address aliases, plus a basic ELF32/MIPS segment inspector/loader.
 - Runs a small synthetic ELF/CPU self-test from the console menu.
 - GitHub Actions builds the `.3dsx` application.
 
@@ -55,6 +55,7 @@ GitHub Actions runs:
 - Native host tests for the portable CPU and memory core.
 - ELF loader tests covering segment loading, BSS zero-fill and out-of-range rejection.
 - PBP parser tests covering section boundaries and malformed headers.
+- PSP RAM alias tests verifying that all four virtual aliases share the same backing memory and reject out-of-range accesses.
 - A devkitARM build of the Nintendo 3DS application.
 - Upload of the resulting `.3dsx` and `.smdh` as a workflow artifact.
 
