@@ -9,6 +9,7 @@ This repository is **not yet a playable PSP emulator**. The current build is an 
 - Nintendo 3DS homebrew application with a two-screen menu.
 - Scans `sdmc:/PSP/` for `.iso` and `.cso` files.
 - Reads ISO-9660 metadata and attempts to parse `PSP_GAME/PARAM.SFO`.
+- Detects `.PBP` packages and validates all eight section offsets, exposing section sizes for PARAM.SFO, icons, DATA.PSP and DATA.PSAR.
 - Contains an experimental MIPS CPU interpreter with a limited instruction subset.
 - Contains a 32 MiB PSP RAM model and a basic ELF32/MIPS segment inspector/loader.
 - Runs a small synthetic ELF/CPU self-test from the console menu.
@@ -25,6 +26,7 @@ The presence of an ISO in the library does **not** mean it can be launched. The 
 - Audio output and PSP audio APIs.
 - Controller mapping, savedata, filesystem and timing compatibility.
 - CSO decompression and actual game boot from ISO.
+- PBP DATA.PSP decryption, PRX relocation and actual EBOOT boot.
 - Compatibility testing on real New Nintendo 2DS XL hardware.
 
 A full PSP emulator is a substantial multi-subsystem project. A successful 3DSX compilation only proves that the homebrew application builds; it does not prove that PSP games run.
@@ -51,6 +53,8 @@ At this stage, the library can list files and inspect supported ISO metadata; it
 
 GitHub Actions runs:
 - Native host tests for the portable CPU and memory core.
+- ELF loader tests covering segment loading, BSS zero-fill and out-of-range rejection.
+- PBP parser tests covering section boundaries and malformed headers.
 - A devkitARM build of the Nintendo 3DS application.
 - Upload of the resulting `.3dsx` and `.smdh` as a workflow artifact.
 
