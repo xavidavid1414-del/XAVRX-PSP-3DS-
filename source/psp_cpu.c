@@ -291,6 +291,12 @@ int pspCpuStep(PSPCPU *cpu, PSPMemory *memory) {
                     uint64_t result = acc - (uint64_t)a * b;
                     cpu->lo = (uint32_t)result; cpu->hi = (uint32_t)(result >> 32); break;
                 }
+                case 0x2C: /* MAX */
+                    setReg(cpu, rd, (int32_t)a > (int32_t)b ? a : b);
+                    break;
+                case 0x2D: /* MIN */
+                    setReg(cpu, rd, (int32_t)a < (int32_t)b ? a : b);
+                    break;
                 case 0x20: case 0x21: { /* CLZ / CLO */
                     uint32_t value = funct == 0x21 ? ~a : a, count = 0;
                     while (count < 32 && !(value & 0x80000000u)) { count++; value <<= 1; }
