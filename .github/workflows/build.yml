@@ -1,4 +1,3 @@
-
 name: Build XAVRX PSP 3DS
 
 on:
@@ -9,10 +8,26 @@ on:
   workflow_dispatch:
 
 jobs:
+  native-tests:
+    name: Native CPU and memory tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile native tests
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -O2 \
+            -Isource tests/test_cpu.c source/psp_cpu.c source/psp_memory.c \
+            -o xavrx-core-tests
+
+      - name: Run native tests
+        run: ./xavrx-core-tests
+
   build:
+    name: Build Nintendo 3DS homebrew
     runs-on: ubuntu-latest
     container: devkitpro/devkitarm:20260610
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,7 +39,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: XAVRX-PSP-3DS
+          if-no-files-found: error
           path: |
             *.3dsx
             *.smdh
-            
