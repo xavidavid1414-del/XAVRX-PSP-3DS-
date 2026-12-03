@@ -424,6 +424,39 @@ static void analyzeISO(const char *name)
     fclose(f);
 }
 
+static void analyzePBP(const char *name) {
+    static const char *sectionNames[PSP_PBP_SECTION_COUNT] = {
+        "PARAM.SFO", "ICON0.PNG", "ICON1.PMF", "PIC0.PNG",
+        "PIC1.PNG", "SND0.AT3", "DATA.PSP", "DATA.PSAR"
+    };
+    char path[256];
+    PSPPBPInfo info;
+    snprintf(path, sizeof(path), "sdmc:/PSP/%s", name);
+    PSPPBPError error = pspPbpInspect(path, &info);
+    if (error != PSP_PBP_OK) {
+        snprintf(isoInfo, sizeof(isoInfo),
+                 "PBP invalido o no compatible.\nCodigo: %d", error);
+        return;
+    }
+    int used = snprintf(isoInfo, sizeof(isoInfo),
+        "CONTENEDOR PBP\n\nArchivo: %.100s\n"
+        "Version: 0x%08lX\nTamano: %lu bytes\n\n",
+        name, (unsigned long)info.version,
+        (unsigned long)info.fileSize);
+    for (unsigned i = 0; i < PSP_PBP_SECTION_COUNT && used > 0 &&
+         (size_t)used < sizeof(isoInfo); i++) {
+        int written = snprintf(isoInfo + used, sizeof(isoInfo) - (size_t)used,
+            "%s: %lu bytes\n", sectionNames[i],
+            (unsigned long)info.sizes[i]);
+        if (written < 0) break;
+        used += written;
+    }
+    if (used > 0 && (size_t)used < sizeof(isoInfo))
+        snprintf(isoInfo + used, sizeof(isoInfo) - (size_t)used,
+                 "\nDATA.PSP puede contener un ejecutable PRX cifrado.\n"
+                 "Descifrado y arranque aun no implementados.");
+}
+
 /* GENERADOR DE ELF DE PRUEBA */
 
 static int createTestELF(const char *path)
@@ -796,6 +829,8 @@ int main(void)
             {
                 if (isISO(games[selected]))
                     analyzeISO(games[selected]);
+                else if (isPBP(games[selected]))
+                    analyzePBP(games[selected]);
                 else
                     snprintf(
                         isoInfo,
