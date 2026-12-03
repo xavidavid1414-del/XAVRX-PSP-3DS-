@@ -100,6 +100,10 @@ static void test_allegrex_extensions(void) {
         0x240A0006, /* addiu t2,zero,6 */
         0x240B0007, /* addiu t3,zero,7 */
         enc_special2(10, 11, 12, 0x02), /* mul t4,t2,t3 */
+        enc_special2(10, 11, 17, 0x00), /* madd s1,t2,t3 */
+        enc_special2(10, 11, 17, 0x04), /* msub s1,t2,t3 */
+        enc_special2(10, 11, 18, 0x2C), /* max s2,t2,t3 */
+        enc_special2(10, 11, 19, 0x2D), /* min s3,t2,t3 */
         enc_special2(12, 0, 13, 0x20), /* clz t5,t4 */
         enc_special2(0, 0, 14, 0x21), /* clo t6,zero */
         enc_special3(12, 15, 7, 1, 0x00), /* ext t7,t4,1,8 */
@@ -112,6 +116,8 @@ static void test_allegrex_extensions(void) {
     CHECK(pspCpuRun(&cpu, &memory, 32) == 0, "execute Allegrex extension program");
     CHECK(cpu.r[9] == 0x78123456u, "ROTR rotates right by immediate");
     CHECK(cpu.r[12] == 42, "SPECIAL2 MUL computes product");
+    CHECK(cpu.hi == 0 && cpu.lo == 0, "SPECIAL2 MADD/MSUB accumulate and subtract product");
+    CHECK(cpu.r[18] == 7 && cpu.r[19] == 6, "SPECIAL2 MAX/MIN compare signed values");
     CHECK(cpu.r[13] == 26, "SPECIAL2 CLZ counts leading zeroes");
     CHECK(cpu.r[14] == 0, "SPECIAL2 CLO counts leading ones");
     CHECK(cpu.r[15] == ((42u & 0x1FEu) >> 1), "SPECIAL3 EXT extracts bitfield");
