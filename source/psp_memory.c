@@ -34,13 +34,29 @@ uint8_t *pspMemoryTranslate(PSPMemory *memory,
     if (!memory || !memory->initialized || !memory->ram)
         return NULL;
 
-    if (address < memory->base)
-        return NULL;
+    /*
+     * PSP physical RAM is visible through cached/uncached user and
+     * kernel aliases. All aliases point to the same 32 MiB backing store.
+     */
+    const uint32_t aliases[] = {
+        0x08000000u, /* user cached */
+        0x48000000u, /* user uncached */
+        0x88000000u, /* kernel cached */
+        0xA8000000u  /* kernel uncached */
+    };
 
-    uint64_t offset = (uint64_t)address - memory->base;
+    uint64_t offset = UINT64_MAX;
+    for (unsigned i = 0; i < sizeof(aliases) / sizeof(aliases[0]); i++) {
+        uint64_t start = aliases[i];
+        uint64_t end = start + PSP_RAM_SIZE;
+        if ((uint64_t)address >= start && (uint64_t)address < end) {
+            offset = (uint64_t)address - start;
+            break;
+        }
+    }
 
-    if (offset > memory->size ||
-        size > (uint64_t)memory->size - offset)
+    if (offset == UINT64_MAX || offset > memory->size ||
+        (uint64_t)size > (uint64_t)memory->size - offset)
         return NULL;
 
     return memory->ram + offset;
