@@ -115,7 +115,7 @@ static void test_allegrex_extensions(void) {
     CHECK(cpu.r[13] == 26, "SPECIAL2 CLZ counts leading zeroes");
     CHECK(cpu.r[14] == 32, "SPECIAL2 CLO counts leading ones");
     CHECK(cpu.r[15] == ((42u & 0x1FEu) >> 1), "SPECIAL3 EXT extracts bitfield");
-    CHECK(cpu.r[16] == ((42u & ~(0x3u << 8)) | ((6u << 8) & (0x3u << 8))),
+    CHECK(cpu.r[16] == ((0u & ~(0xFFu << 8)) | ((6u << 8) & (0xFFu << 8))),
           "SPECIAL3 INS inserts bitfield");
     pspMemoryDestroy(&memory);
 }
